@@ -30,7 +30,7 @@ PRD(기획 문서) 한 장을 넣으면 **한국 앱 스타일의 모바일 화�
 지금은 모바일 앱 화면만 만듭니다. 캔버스·부품·여백 값과 검사(`audit.py`)가 모두 모바일 폭(375px) 기준이라, 데스크톱 창이나 확장 프로그램의 팝업·사이드 패널에 맞는 화면은 나오지 않습니다. 필요하시면 [#51](https://github.com/vmc-inner-circle/k-style-ui-ux/issues/51)·[#52](https://github.com/vmc-inner-circle/k-style-ui-ux/issues/52)에 의견을 남겨 주세요. 다만 [체크리스트](./plugins/k-style-ui-ux/core/references/checklist.md)는 하네스를 안 써도 참고할 만합니다.
 
 **이미 쓰는 디자인 시스템(shadcn, MUI 등)과 연결되나요?**
-아직 아닙니다. 토큰은 하네스가 준비한 팔레트에서 만들고, 부품은 자체 `components.css`를 씁니다. 관련 논의는 [#50](https://github.com/vmc-inner-circle/k-style-ui-ux/issues/50)에 있습니다.
+색과 둥글기는 연결됩니다. PRD와 함께 토큰 파일(shadcn `globals.css`, Tailwind `@theme`, 디자인 토큰 JSON, MUI 테마 파일)을 주면 그 브랜드 색·둥글기가 기본 팔레트가 되고, 대안 2벌은 하네스 팔레트에서 고릅니다. 부품은 여전히 자체 `components.css`라 shadcn·MUI 컴포넌트 코드가 나오지는 않습니다. 읽는 파일과 규칙: [plugins/k-style-ui-ux/README.md](./plugins/k-style-ui-ux/README.md#이미-쓰는-디자인-시스템), 논의: [#50](https://github.com/vmc-inner-circle/k-style-ui-ux/issues/50).
 
 ## 예시
 

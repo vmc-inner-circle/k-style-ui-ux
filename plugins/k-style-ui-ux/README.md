@@ -39,6 +39,19 @@ PRD만 붙여넣고 "화면 만들어줘"라고 해도 `go`가 실행된다. PRD
 - `conventions.json`(시장 관례: 따를 것·참고할 후킹 장치·리뷰 불만) · `market/`(잘 되는 앱 5개의 스토어 화면 시트·설명·리뷰)
 - `journey.md`(여정표·사실 표·가정 로그) · `decisions.json`(정한 것·뺀 것) · `spec_inventory.json`(명세 목록·흐름 고리) · `credits.json`(사진 출처)
 
+## 이미 쓰는 디자인 시스템
+
+PRD와 함께 지금 쓰는 디자인 시스템의 토큰 파일을 주면(예: "이 globals.css를 써 줘") 그 **브랜드 색과 둥글기**로 만든 팔레트 `mine`(캔버스 이름 "내 디자인 시스템")이 기본값이 되고, 대안 2벌은 라이브러리에서 고른다(`core/scripts/import_tokens.py`, `palette_pick.py --tokens`).
+
+| 읽는 파일 | 브랜드 색 | 둥글기 |
+|---|---|---|
+| shadcn/ui `globals.css`(v3 HSL·v4 oklch) | `--primary` | `--radius` → 버튼 radius−2px·카드 radius+4px |
+| Tailwind v4 `@theme`·직접 만든 CSS 변수 | `--color-brand`·`--color-primary`(단계가 있으면 500에 가까운 것) | `--radius-md`·`--radius-lg` |
+| W3C 디자인 토큰·Style Dictionary·Tokens Studio JSON | `color.brand`·`color.primary`(`{참조}` 따라감) | `radius.md`·`radius.lg` |
+| MUI 테마·Tailwind v3 설정(JS·TS, 실행하지 않고 읽기만) | `palette.primary.main`·`colors.primary.DEFAULT` | `shape.borderRadius`·`borderRadius.lg` |
+
+다크 모드 값과 브랜드 위에 얹는 값(`primary-foreground`·`on-primary`·`hover` 등)은 쓰지 않는다. 바탕·글자·오류·의미색은 하네스가 그 브랜드 색에서 계산해 대비(WCAG AA)를 맞춘다 — 밝은 브랜드면 버튼 글자가 먹색이 되는 식으로 원래 값과 조금 달라질 수 있다. 부품은 여전히 하네스의 `components.css`다(shadcn·MUI 컴포넌트 코드를 쓰지는 않는다). 토큰을 못 읽으면 멈추지 않고 라이브러리 팔레트로 만들며, 이유는 `palettes.json`의 `tokens.error`에 남는다.
+
 ## 시장 관례
 
 화면을 정하기 전에 PRD의 키워드로 App Store에서 같은 문제를 푸는 앱 중 평점 수 상위 5개를 모은다(`core/scripts/market.py`, 2초 안팎). 해석 에이전트 1개가 스토어 화면·리뷰에서 **2개 이상 앱이 하는 것**만 관례로 뽑는다(약 1~2분, 여정표 작성과 겹쳐 돈다). 온보딩·탭·홈 첫 블록·결제 흐름은 관례를 따르고, 벗어나면 이유를 남긴다. 후킹 장치는 후보일 뿐이고, 이 앱의 차별점은 리서치가 바꾸지 못한다. 도메인별 정리본은 두지 않는다 — 매번 이 PRD의 말로 새로 모은다. 자세히: `core/references/market.md`
