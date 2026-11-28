@@ -2,6 +2,12 @@
 
 버전은 `plugins/k-style-ui-ux/`의 manifest 4개(`.claude-plugin/plugin.json`·`.codex-plugin/plugin.json`·`.cursor-plugin/plugin.json`·`plugin.json`)와 이 파일 맨 위 항목이 같아야 한다(`ci/verify.py`가 검사).
 
+## v0.20.0
+
+- 이미 쓰는 디자인 시스템의 색·둥글기 연결(#50): PRD와 함께 토큰 파일을 주면 `setup_out.py --tokens <파일>`(→ `palette_pick.py`)이 그 브랜드 색·둥글기로 팔레트 `mine`("내 디자인 시스템")을 만들어 기본값으로 쓰고, 대안 2벌은 지금처럼 라이브러리·시드에서 점수 순(색상각 40° 이상 차이). 읽는 것: shadcn/ui `globals.css`(v3 HSL·v4 oklch, `--radius`는 버튼 radius−2px·카드 radius+4px), Tailwind v4 `@theme`·CSS 변수, W3C 디자인 토큰·Style Dictionary·Tokens Studio JSON(`{참조}`), MUI 테마·Tailwind v3 설정(JS·TS — 실행하지 않고 객체만 읽는다). 다크 모드 값·`primary-foreground` 같은 얹는 값·부품 토큰(`button-primary`)은 고르지 않는다. 나머지 색은 derive.py가 브랜드에서 계산해 대비를 맞춘다. 못 읽으면 라이브러리로 만들고 `palettes.json`의 `tokens.error`에 이유. 부품은 그대로 `components.css`.
+- `core/scripts/import_tokens_test.py`(19개 확인, 표준 라이브러리만)를 CI에서 돌린다.
+- go 시간 영향 없음 — 토큰 파일을 줬을 때만 파이썬으로 파일 하나를 읽는다(0.1초 안팎), 단계·서브에이전트 추가 없음.
+
 ## v0.19.2
 
 - 정보에는 브랜드 색을 쓰지 않는다(#48): 숫자 강조(`.num`)·할인율(`.price-off`)·진행 막대(`.progress .is-on`)·읽기용 별점(`.rating .is-on`)을 브랜드 색 → 먹색(`--c-text-1`). 별점 입력(`.rating.is-input`)·범위 고르기·체크·스위치·주 버튼·탭 선택은 그대로 브랜드 색. 원칙 21에 한 줄, `COMPONENTS.md`·체크리스트에 같은 규칙. 근거: 팔레트 원본 8곳(당근·컬리 등) 모바일 웹 첫 화면은 숫자·진행·별점에 핵심 색 0회, 지난 결과물 528화면 중 27%가 그 자리에 브랜드 색을 썼다(화면당 브랜드 색 수는 원본과 같은 중앙값 1곳 — 양이 아니라 자리의 문제).

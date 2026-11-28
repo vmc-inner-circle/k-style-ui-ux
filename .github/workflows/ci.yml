@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify manifests and skills
         run: python3 ci/verify.py
+      - name: Design system token import
+        run: python3 plugins/k-style-ui-ux/core/scripts/import_tokens_test.py
 
   pr-body:
     name: go 시간 영향 기재
