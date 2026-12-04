@@ -3,7 +3,7 @@ python3 loop/parts.py <이름> <결과 폴더> [<이름> <결과 폴더> …]
 """
 import re,glob,sys,collections,json,os
 PART={'appbar':'앱바','hero':'큰 머리글','block':'블록','row':'목록 행','badge':'배지','chips':'칩','seg':'세그먼트','btn':'버튼','cta':'하단 고정 버튼','tabbar':'탭바','sheet':'시트','search':'검색','switch':'스위치','check':'체크','field':'입력','progress':'진행 막대','rating':'별점','range':'범위','timeline':'타임라인','photo':'사진','thumb':'썸네일','photo-grid':'사진 모음','compare':'전후 비교','avatar':'아바타','info':'안내 한 줄','done':'완료 표시','empty':'빈 상태','accent-text':'강조 글자',
- 'tabs':'상단 탭*','toolbar':'정렬·필터 바*','menu-grid':'아이콘 격자*','scroller':'가로 스크롤*','s-circle':'동그란 썸네일*','product-grid':'카드 격자*','price':'가격*','like':'찜*','fab':'FAB*','banner':'배너*','strip':'띠 배너*','coupon':'쿠폰*','countdown':'남은 시간*'}
+ 'tabs':'상단 탭*','toolbar':'정렬·필터 바*','menu-grid':'아이콘 격자*','scroller':'가로 스크롤*','s-circle':'동그란 썸네일*','product-grid':'카드 격자*','price':'가격*','like':'찜*','fab':'FAB*','banner':'배너*','strip':'띠 배너*','coupon':'쿠폰*','countdown':'남은 시간*','dates':'날짜 줄','cal':'달력'}
 def scan(d):
     m=json.load(open(d+'/screens.json')); res={}
     for s in m['screens']:

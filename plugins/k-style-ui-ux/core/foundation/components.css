@@ -248,7 +248,7 @@ body.has-cta .page, body:has(> .cta) .page { padding-bottom: calc(var(--h-btn) +
 .compare .photo:last-child .compare-label { background: var(--c-brand-tint); color: var(--c-brand-tint-text); }
 
 /* 페이지에 바로 놓인 글·입력은 페이지 여백을 갖는다(블록 밖 안내 한 줄이 화면 끝에 붙지 않게) */
-body:not(.plain) .page > :is(.info, p, .block-note, .field, .seg, .btn, .done, .empty, .avatars) { margin-left: var(--page-x); margin-right: var(--page-x); }
+body:not(.plain) .page > :is(.info, p, .block-note, .field, .seg, .btn, .done, .empty, .avatars, .cal) { margin-left: var(--page-x); margin-right: var(--page-x); }
 body:not(.plain) .page > div:not([class]) > .hero, body:not(.plain) .page > section:not([class]) > .hero { padding-left: var(--page-x); padding-right: var(--page-x); }
 /* 행의 행동 버튼은 글 아래 줄에, 글 칸(제목 왼쪽 끝)부터 오른쪽 끝까지 — 제목을 짓누르지 않고 눌러야 할 곳이 분명하게 */
 .row:has(> .row-trail .btn) { flex-wrap: wrap; row-gap: var(--stack-s); }
@@ -395,3 +395,39 @@ button.row { width: 100%; text-align: left; }
 .feature-text { display: flex; flex-direction: column; gap: 4px; padding: 0 var(--page-x); }
 .feature-title { font-size: var(--fs-h2); font-weight: var(--fw-h2); line-height: var(--lh-h2); color: var(--c-text-1); }
 .feature-sub { font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--c-text-2); }
+
+/* ── 날짜 고르기 — 날짜 줄·달력 ─────────────────────────────
+   날짜(요일·일차·며칠)는 칩·세그먼트·상단 탭이 아니라 이 둘로 고른다(COMPONENTS.md "날짜", selfcheck).
+   고른 날 = 먹색 채움 + 흰 글자(칩과 같은 선택). 숫자가 있는 칸이라 브랜드 채움은 흰 글자 대비가 모자라는 팔레트가 많다(10곳 중 6곳 4.5 미만).
+   고를 수 없는 날(휴무·지난 날·마감)도 읽혀야 하니 옅은 글자(--c-text-3, AA)로 — 비활성 회색은 대비가 모자란다. */
+
+/* 날짜 줄 — 2~14일 중 하루. 위 이름(요일·오늘·1일차) + 아래 날짜, 넘치면 가로로 넘긴다. 한 칸 44px 이상.
+   이름은 칩·세그먼트 글자와 같은 크기(--fs-sub) — '2일차'처럼 이름이 곧 그날이라 칩에서 옮겨 와도 작아지지 않게(큰 글자 화면 16px 이상) */
+.dates { display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 var(--page-x); scroll-padding-inline: var(--page-x); }
+.plain .dates, .sheet .dates { margin: 0 calc(var(--page-x) * -1); }
+.block .dates { margin: 0 calc(var(--block-pad) * -1); padding: 0 var(--stack-s); scroll-padding-inline: var(--stack-s); }   /* 블록 안에서도(폼 화면의 블록 포함) 7칸이 44px 아래로 줄지 않게 — .plain 규칙보다 뒤에 */
+.date { position: relative; flex: 1 0 44px; min-height: var(--h-row); padding: var(--stack-s) 0; border-radius: var(--r-m); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--c-text-1); }
+.date-label { font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-sub); color: var(--c-text-2); white-space: nowrap; }
+.date-num { font-size: var(--fs-strong); font-weight: 700; line-height: var(--lh-strong); font-variant-numeric: tabular-nums; }
+.date.is-selected { background: var(--c-text-1); color: var(--c-surface); }
+.date.is-selected .date-label { color: inherit; }
+.date:is(:disabled, [aria-disabled="true"]) { color: var(--c-text-3); pointer-events: none; }
+.date:is(:disabled, [aria-disabled="true"]) .date-label { color: inherit; }
+.date:is(:disabled, [aria-disabled="true"]) .date-num { font-weight: 400; }
+
+/* 달력 — 한 달 안에서 날짜·기간을 고르거나 한 달 치 일정을 본다. 요일 머리 7칸 + 날짜, 1일 앞은 빈 <span></span> */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); row-gap: 4px; }
+.block .cal { margin: 0 calc((var(--block-pad) - var(--stack-s)) * -1); }   /* 블록 안에서도 한 칸 44px 이상 */
+.cal-dow { min-height: 32px; display: grid; place-items: center; font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-sub); color: var(--c-text-2); }
+.cal-day { position: relative; min-height: 44px; display: grid; place-items: center; border-radius: var(--r-pill); font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-sub); color: var(--c-text-1); font-variant-numeric: tabular-nums; }
+.cal-day.is-in-range { background: var(--c-track); border-radius: 0; }   /* 기간의 사이 날짜 — 회색 페이지 위에서는 한 단계 짙은 회색 */
+.cal-day.is-selected { background: var(--c-text-1); color: var(--c-surface); }
+.cal-day.is-start { border-radius: var(--r-pill) 0 0 var(--r-pill); }
+.cal-day.is-end { border-radius: 0 var(--r-pill) var(--r-pill) 0; }
+.cal-day.is-start.is-end { border-radius: var(--r-pill); }
+.cal-day:is(:disabled, [aria-disabled="true"]) { color: var(--c-text-3); font-weight: 400; pointer-events: none; }
+
+/* 일정이 있는 날 — 숫자 아래 작은 점(정보라 브랜드 색 없이). 뜻(겹침·마감)은 점이 아니라 아래 목록의 배지로 */
+.date.is-marked::after, .cal-day.is-marked::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: var(--r-pill); background: var(--c-text-3); }
+.date.is-selected::after, .cal-day.is-selected::after { background: var(--c-surface); }
+.date:focus-visible, .cal-day:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }   /* 가로로 넘기는 줄 안에서 잘리지 않게 안쪽으로 */
