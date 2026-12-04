@@ -47,7 +47,7 @@ PASSIVE = re.compile(r"보기만|읽기 전용|게스트|확인만 하")
 # 누르는 것(button·a)은 셋 중 하나: 다른 화면으로 가는 href / data-back(뒤로) / data-stay="바뀐 뒤 안내 문구"(palette.js가 화면 위쪽에 띄운다).
 # 면제: 그 자리에서 값이 바뀌는 게 분명한 부품(COMPONENTS.md 버튼 절)·상태 ARIA를 가진 것·비활성.
 from html.parser import HTMLParser
-INPLACE_CLS = {"chip", "seg-item", "check", "switch", "like", "tab", "tabs-item", "s-circle"}
+INPLACE_CLS = {"chip", "seg-item", "check", "switch", "like", "tab", "tabs-item", "s-circle", "date", "cal-day"}
 INPLACE_ROLE = {"radio", "checkbox", "switch", "tab", "option"}
 INPLACE_ARIA = ("aria-pressed", "aria-checked", "aria-selected", "aria-current")
 class PressScan(HTMLParser):
@@ -318,8 +318,36 @@ for s in S:
         if len(items) > 8: errs.append(f"{f.name}: 칩 {len(items)}개 > 8 — 묶음을 나누거나 필터 시트로")
     for grp in re.findall(r'<div class="seg[ "][^>]*>(.*?)</div>', h, re.S):
         n = len(re.findall(r'class="seg-item[ "]', grp))
-        if not 2 <= n <= 4: errs.append(f"{f.name}: 세그먼트 {n}칸 — 2~4칸만(많으면 고르기 시트·가로 날짜 줄·칩)")
+        if not 2 <= n <= 4: errs.append(f"{f.name}: 세그먼트 {n}칸 — 2~4칸만(많으면 고르기 시트·칩, 날짜면 날짜 줄)")
     if re.search(r'<div class="seg[ "](?:(?!</div>).)*</div>\s*<div class="seg[ "]', h, re.S): errs.append(f"{f.name}: 세그먼트를 쌓아 격자로 씀 — 고르기 시트로")
+# 날짜(v0.19.3, #47): 날짜(요일·일차·며칠)는 날짜 줄(.dates)·달력(.cal)으로 — 맞는 부품이 없어 칩·세그먼트·탭으로 대신하고('월 2'·'1/14 목'·'1일차'),
+# 달력은 화면마다 <style>로 새로 그리던 자리(v18~v21 결과물). 기간을 걸러 보는 말('이번 주'·'주말'·'3일 뒤')·개수('오늘 4'·'내일 2')와 '월 3회'·'4.5 이상'은 날짜가 아니다.
+WD, MO, DY = r"[월화수목금토일](?:요일)?", r"(?:1[0-2]|0?[1-9])", r"(?:3[01]|[12]\d|0?[1-9])"
+DATE_LBL = re.compile(rf"(?:[월화수목금토일]\s?\d{{1,2}}|{MO}\s?/\s?{DY}|{MO}\.\s?(?:3[01]|[12]\d|0[1-9])|{MO}\.\s?[1-9]\.?\s?\(?{WD}\)?"
+                      rf"|{MO}월\s?{DY}일|{DY}일\s?\(?{WD}\)?|{DY}\s{WD}|\d{{1,2}}일차|day\s?\d{{1,2}})(?![\d가-힣])", re.I)   # 라벨 맨 앞이 날짜('일 8 휴무'·'12 월'), 뒤에 말이 붙으면 아니다('월 3회'·'3일 뒤')
+is_date = lambda x: DATE_LBL.match(re.sub(r"^\W+", "", x))   # '‹ 3일차'의 화살표는 뺀다
+def day_run(h):   # 화면에 홀로 쓰인 날짜 숫자(>7<)가 몇 날 이어지나 — 31 다음 1로 한 바퀴. 부품(.cal·.dates) 안은 빼고 센다
+    ns = {int(n) for n in re.findall(r">\s*(3[01]|[12]\d|[1-9])\s*<", re.sub(r'<div class="(?:cal|dates)[ "].*?</div>', "", h, flags=re.S))}
+    best = cur = 0
+    for d in list(range(1, 32)) * 2: cur = cur + 1 if d in ns else 0; best = max(best, cur)
+    return min(best, 31)
+DATE_PICK = [("칩으로", r'<div class="chips[ "][^>]*>(.*?)</div>', "chip"), ("세그먼트로", r'<div class="seg[ "][^>]*>(.*?)</div>', "seg-item"),
+             ("상단 탭으로", r'<nav class="tabs[ "][^>]*>(.*?)</nav>', "tabs-item")]
+for s in S:
+    f = out / s["file"]
+    if not f.exists(): continue
+    h = re.sub(r"<svg.*?</svg>", "", f.read_text(encoding="utf-8"), flags=re.S)
+    for how, grp_re, item in DATE_PICK:
+        for grp in re.findall(grp_re, h, re.S):
+            items = re.findall(rf'<(button|a|span|label) [^>]*class="{item}[ "][^>]*>(.*?)</\1>', grp, re.S)   # 칸 안의 <span>요일</span><span>9</span>까지
+            days = [x for x in (TAGTXT(t) for _, t in items) if is_date(x)]
+            if len(days) >= 2: errs.append(f"{f.name}: 날짜를 {how} 고름('{days[0][:12]}'·'{days[1][:12]}') — 날짜 줄(dates)·달력(cal)으로(COMPONENTS.md 날짜)")
+    for grp in re.findall(r'<div class="dates[ "][^>]*>(.*?)</div>', h, re.S):
+        n = len(re.findall(r'class="date[ "]', grp))
+        if n > 14: errs.append(f"{f.name}: 날짜 줄 {n}칸 > 14 — 2주를 넘으면 달력(cal)으로")
+    sel7 = [m.group(1) for css in re.findall(r"<style[^>]*>(.*?)</style>", h, re.S) for m in re.finditer(r"([^{}]+)\{[^}]*grid-template-columns\s*:\s*repeat\(\s*7\s*,", css)]
+    if sel7 and (any(re.search(r"\.(?:cal|dates)(?![\w-])", x) for x in sel7) or day_run(h) >= 7):   # 부품 격자를 다시 그리거나, 7칸 격자에 이어진 날짜 7개 — 요일별 막대그래프는 아니다
+        errs.append(f"{f.name}: 화면 <style>로 7칸 달력·요일 격자를 그림 — 달력(cal)·날짜 줄(dates) 부품으로")
 # 정보에 브랜드 색(v0.19.2, #48): 화면 <style>에서 숫자 글자·얇은 막대를 --c-brand*로 칠하지 않는다 — 브랜드 색은 행동·값에만(원칙 21).
 # 부품(.num·.progress·.rating·.price-off)은 components.css가 먹색으로 칠한다. 근거: 팔레트 원본 8곳 첫 화면은 숫자·진행·별점에 핵심 색 0회.
 BRANDV = re.compile(r"var\(--c-brand(?:-text|-pressed|-line)?\)")

@@ -36,7 +36,7 @@
 - 켜기/끄기: 오른쪽에 `<button class="switch" role="switch" aria-checked="…">`
 
 ## 선택 상태 — 하나의 규칙
-선택 표시는 부품마다 하나로 정해져 있고 자동이다 — 손으로 칠하지 않는다. **체크·스위치**(켜고 끄는 값) = 브랜드 색. **칩**(걸러 보기) = 먹색 채움 + 흰 글자. **세그먼트**(보기 전환) = 회색 판 위에 뜬 흰 칸 + 먹색 글자. 칩·세그먼트에 브랜드 색을 쓰지 않는다 — 브랜드 색은 버튼·켜짐처럼 "행동·값"에 남겨 둔다. 같은 이유로 **정보 부품**(`.num`·`.progress`·읽기용 `.rating`·`.price-off`)은 먹색이다(별점 입력 `.rating.is-input`은 값 고르기라 브랜드 색). 화면 `<style>`에서도 숫자 글자·얇은 막대를 `--c-brand*`로 칠하지 않는다(selfcheck).
+선택 표시는 부품마다 하나로 정해져 있고 자동이다 — 손으로 칠하지 않는다. **체크·스위치**(켜고 끄는 값) = 브랜드 색. **칩**(걸러 보기)·**날짜 줄·달력**(고른 날) = 먹색 채움 + 흰 글자. **세그먼트**(보기 전환) = 회색 판 위에 뜬 흰 칸 + 먹색 글자. 칩·세그먼트에 브랜드 색을 쓰지 않는다 — 브랜드 색은 버튼·켜짐처럼 "행동·값"에 남겨 둔다. 같은 이유로 **정보 부품**(`.num`·`.progress`·읽기용 `.rating`·`.price-off`)은 먹색이다(별점 입력 `.rating.is-input`은 값 고르기라 브랜드 색). 화면 `<style>`에서도 숫자 글자·얇은 막대를 `--c-brand*`로 칠하지 않는다(selfcheck).
 
 ## 배지 — 뜻마다 다른 색, 앱 전체에서 하나의 표
 `is-brand`(확정·핵심) · `is-warning`(바뀜·마감 임박) · `is-info`(요청·안내) · `is-success`(완료) · `is-danger`(실패) · 클래스 없음(회색: 후보·정하는 중)
@@ -53,7 +53,7 @@
 - 팔레트에 강조색이 없으면 브랜드 글자색으로 보인다 — 그래도 같은 규칙.
 
 ## 버튼
-- **누르는 것(`<button>`·`<a>`)은 반드시 어딘가로 이어진다** — 셋 중 하나: 다른 화면으로 가는 `href` / `data-back`(뒤로) / `data-stay="바뀐 뒤 안내 한 문장"`(그 자리에서 바뀜 — 복사·지우기·신고·정렬처럼. 누르면 화면 위쪽에 그 문구가 뜬다, 예: `<button class="btn secondary" data-stay="링크를 복사했어요">링크 복사</button>`). `href="#"`·자기 화면 링크는 갈 곳이 없는 것. 면제: 값이 바뀌는 게 보이는 부품(`chip`·`seg-item`·`check`·`switch`·`like`·`tab`·`tabs-item`·`s-circle`)과 상태 ARIA(`role="radio|checkbox|switch|tab|option"`·`aria-pressed`·`aria-checked`·`aria-selected`·`aria-current`)를 단 것, 비활성. (selfcheck가 검사)
+- **누르는 것(`<button>`·`<a>`)은 반드시 어딘가로 이어진다** — 셋 중 하나: 다른 화면으로 가는 `href` / `data-back`(뒤로) / `data-stay="바뀐 뒤 안내 한 문장"`(그 자리에서 바뀜 — 복사·지우기·신고·정렬처럼. 누르면 화면 위쪽에 그 문구가 뜬다, 예: `<button class="btn secondary" data-stay="링크를 복사했어요">링크 복사</button>`). `href="#"`·자기 화면 링크는 갈 곳이 없는 것. 면제: 값이 바뀌는 게 보이는 부품(`chip`·`seg-item`·`check`·`switch`·`like`·`tab`·`tabs-item`·`s-circle`·`date`·`cal-day`)과 상태 ARIA(`role="radio|checkbox|switch|tab|option"`·`aria-pressed`·`aria-checked`·`aria-selected`·`aria-current`)를 단 것, 비활성. (selfcheck가 검사)
 - 하단 고정(폼·확인·결정·결과 화면에만): `<div class="cta"><a class="btn primary full" href="…">저장</a></div>` + body `has-cta`. **탭 첫 화면·홈에는 두지 않는다.** 문구는 확정 동사(저장·보내기·함께하기), "~보기"는 링크.
 - 상황에 따라 생기는 할 일: 블록 안 `<a class="btn primary">…</a>`(할 일이 있을 때만)
 - 보조: `btn secondary`, 작은 버튼: `btn small tint`
@@ -65,8 +65,16 @@
 - 입력 순서: 뒤 입력의 규칙을 바꾸는 선택(예: 1:1인지, 누구와 함께인지)은 **앞에**.
 - 검색(목록이 30개를 넘을 수 있으면 목록 블록 맨 위): `<label class="search">(돋보기 선 아이콘)<input type="search" placeholder="이름으로 찾기"></label>` + 그 아래 걸러 보는 칩(전체·아직 모임 없음 등). **제목이 "~ 23명"처럼 일부를 약속하면 그 칩이 선택된 모습으로 23명만 보여 준다.**
 세그먼트: `<div class="seg" role="radiogroup"><button class="seg-item is-selected" role="radio" aria-checked="true">…</button>…</div>` · 칩: `<div class="chips"><button class="chip is-selected">…</button></div>`
-- **세그먼트** — "같은 내용을 2~4가지 방식으로 바꿔 보거나(목록/지도·예정/지난), 짧은 값 2~4개 중 하나를 고르는가?"(성별·양력/음력). 5개 이상이면 시트로 고르기·가로 날짜 줄·칩. 세그먼트를 여러 줄 쌓아 격자를 만들지 않는다(12지시처럼 많으면 고르기 시트).
+- **세그먼트** — "같은 내용을 2~4가지 방식으로 바꿔 보거나(목록/지도·예정/지난), 짧은 값 2~4개 중 하나를 고르는가?"(성별·양력/음력). 5개 이상이면 시트로 고르기·칩. 세그먼트를 여러 줄 쌓아 격자를 만들지 않는다(12지시처럼 많으면 고르기 시트).
 - **칩** — "이 목록을 사용자가 직접 좁히거나, 짧은 태그를 여러 개 고르는가?"(전체·오전·체험 가능 / 좋았던 점). 라벨은 **10자 이하 낱말**. 문장(추천 질문·제안 문구)은 칩이 아니라 목록 행(`row`)이나 버튼으로. 한 줄에 8개를 넘기면 묶음을 나누거나 필터 시트로. 걸러 보기 칩 사이에 행동("+ 새 무리"·"관리")을 섞지 않는다 — 행동은 `block-link`나 `row is-add`. (selfcheck가 라벨 길이·칸 수·쌓기를 잰다)
+- 날짜(요일·일차·며칠)를 고르는 것은 개수와 상관없이 칩·세그먼트·상단 탭이 아니라 아래 "날짜"의 날짜 줄·달력이다. 기간을 걸러 보는 말("이번 주"·"주말"·"오전")은 날짜가 아니라 칩.
+
+## 날짜 — 날짜 줄·달력
+고른 날은 `is-selected`(먹색 채움, 자동). 고를 수 없는 날(휴무·지난 날·마감)은 `disabled`(링크면 `aria-disabled="true"`), 일정이 있는 날은 `is-marked`(숫자 아래 점) — 점·칸에 뜻(겹침·마감)을 싣지 않고 아래 목록의 배지로. 날짜를 칩·세그먼트·상단 탭으로 고르거나 달력을 화면 `<style>`로 그리면 실패(selfcheck).
+- **날짜 줄** — "며칠(2~14일) 중 하루를 골라 그날의 내용(수업·상영 시간·일정·여행 일차)을 보는가?" 2주를 넘으면 달력. 위는 요일·"오늘"·"1일차"(칩과 같은 글자 크기), 아래는 날짜 숫자.
+  `<div class="dates" role="radiogroup" aria-label="날짜"><button class="date is-selected" role="radio" aria-checked="true"><span class="date-label">수</span><span class="date-num">4</span></button>…<button class="date" role="radio" aria-checked="false" disabled aria-label="8일 일요일, 휴무"><span class="date-label">일</span><span class="date-num">8</span></button></div>` — 목록 블록 바로 위(블록 밖)나 블록 안 맨 위. 그날의 내용이 다른 화면이면 칸마다 `<a class="date" href="day-2.html">`(지금 날짜는 `is-selected` + `aria-current="date"`).
+- **달력** — "한 달 안에서 날짜나 기간(가는 날~오는 날)을 고르거나, 한 달 치 일정을 한눈에 보는가?" 2주 안에서 하루를 고르면 날짜 줄. 달 이름은 블록 제목(`block-head`의 `h2`).
+  `<div class="cal" role="group" aria-label="2026년 11월"><span class="cal-dow">일</span>…<span class="cal-dow">토</span><span></span>…<button class="cal-day" aria-pressed="false">1</button>…<button class="cal-day is-selected" aria-pressed="true">21</button>…</div>` — 요일 머리 7칸(`cal-dow`) 다음 1일 앞 빈칸은 빈 `<span></span>`. 여러 날을 고르면 고른 날마다 `is-selected`, 기간이면 처음·끝 날에 `is-selected is-start`·`is-selected is-end`, 사이 날짜에 `is-in-range`. 보기만 하는 달력에서 그날 화면으로 가면 `<a class="cal-day" href="…">`.
 
 ## 기타
 - 부가 정보 한 줄: `<p class="info"><img src="../assets/fluent/weather.svg" alt=""><span>…</span></p>`
